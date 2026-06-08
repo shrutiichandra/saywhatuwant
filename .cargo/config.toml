@@ -1,0 +1,5 @@
+[source.crates-io]
+replace-with = "artifactory"
+
+[source.artifactory]
+registry = "sparse+https://cargo.ci.artifacts.walmart.com/artifactory/api/cargo/rust-lang-cargo-release-remote/index/"

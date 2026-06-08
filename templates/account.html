@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <a href="/me">My Journal</a>
+  <a href="/write">+ Write</a>
+  <form method="post" action="/logout" style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
+{% endblock %}
+
+{% block content %}
+<h1>Account</h1>
+
+<div class="card" style="max-width:480px">
+  <div style="margin-bottom:0.75rem">
+    <div style="font-size:0.8rem;color:#888;margin-bottom:2px">Username</div>
+    <div style="font-weight:500">{{ username }}</div>
+  </div>
+  <div>
+    <div style="font-size:0.8rem;color:#888;margin-bottom:2px">Email</div>
+    <div>{{ email }}</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:480px;margin-top:1rem">
+  <h2 style="font-size:1rem;margin-bottom:0.75rem">Update Email</h2>
+  {% if let Some(msg) = message %}
+    <p style="color:#27ae60;font-size:0.9rem;margin-bottom:0.5rem">{{ msg }}</p>
+  {% endif %}
+  {% if let Some(err) = error %}
+    <p class="error" style="margin-bottom:0.5rem">{{ err }}</p>
+  {% endif %}
+  <form method="post" action="/account">
+    <input type="email" name="email" placeholder="New email address" value="{{ email }}" required/>
+    <button type="submit">Update Email</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:480px;margin-top:1rem;border-color:#e74c3c">
+  <h2 style="font-size:1rem;margin-bottom:0.5rem;color:#c0392b">Danger Zone</h2>
+  <p style="font-size:0.85rem;color:#666;margin-bottom:0.75rem">Deletes your account and all your journal entries permanently.</p>
+  <form method="post" action="/account/delete">
+    <button type="submit" class="btn-danger btn" onclick="return confirm('Delete your account and all entries? This cannot be undone.')">Delete Account</button>
+  </form>
+</div>
+{% endblock %}

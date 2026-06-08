@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <a href="/write">+ Write</a>
+  <a href="/account">Account</a>
+  <form method="post" action="/logout" style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
+{% endblock %}
+
+{% block content %}
+<h1>my journal</h1>
+{% if posts.is_empty() %}
+  <p style="color:#888;margin-top:1rem">Nothing here yet. <a href="/write">Write something.</a></p>
+{% else %}
+  <div class="journal-list">
+    {% for post in posts %}
+    <div class="journal-item">
+      <div class="journal-pill" onclick="toggleEntry('{{ post.id }}')">
+        <span class="pill-date" data-ts="{{ post.created_at.timestamp_millis() }}">{{ post.created_at }}</span>
+        <form method="post" action="/posts/{{ post.id }}/delete" style="margin:0" onclick="event.stopPropagation()">
+          <button type="submit" class="delete-btn" onclick="return confirm('Delete this entry?')">delete</button>
+        </form>
+      </div>
+      <div class="journal-entry" id="entry-{{ post.id }}" style="display:none"
+           data-content="{{ post.content }}">
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<style>
+  h1 { font-size: 1.1rem; font-weight: 500; color: #444; margin-bottom: 1.5rem; }
+  .journal-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .journal-pill {
+    display: flex; align-items: center; justify-content: space-between;
+    border: 1.5px solid #222; border-radius: 999px;
+    padding: 0.75rem 1.25rem;
+    cursor: pointer; background: #fff; transition: background 0.15s; user-select: none;
+  }
+  .journal-pill:hover { background: #f5f5f5; }
+  .pill-date { font-size: 1rem; font-weight: 500; color: #111; }
+  .delete-btn {
+    background: none; border: none; color: #888; font-size: 0.85rem;
+    cursor: pointer; padding: 0;
+  }
+  .delete-btn:hover { color: #c0392b; }
+  .journal-entry {
+    border: 1.5px solid #ddd; border-radius: 12px;
+    padding: 1rem 1.25rem; margin-top: 0.25rem; background: #fff;
+  }
+  .entry-content { white-space: pre-wrap; word-break: break-word; line-height: 1.7; color: #222; }
+  .show-more { color: #555; font-size: 0.85rem; cursor: pointer; margin-top: 0.5rem; display: inline-block; }
+  .show-more:hover { text-decoration: underline; }
+</style>
+
+<script>
+  const WORD_LIMIT = 150;
+
+  function wordTruncate(text) {
+    const words = text.split(/\s+/);
+    if (words.length <= WORD_LIMIT) return { short: text, full: null };
+    return {
+      short: words.slice(0, WORD_LIMIT).join(' ') + '…',
+      full: text
+    };
+  }
+
+  function toggleEntry(id) {
+    const el = document.getElementById('entry-' + id);
+    if (el.style.display === 'none') {
+      if (!el.dataset.rendered) {
+        const content = el.dataset.content;
+        const { short, full } = wordTruncate(content);
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'entry-content';
+        contentDiv.textContent = short;
+        el.appendChild(contentDiv);
+        if (full) {
+          const link = document.createElement('span');
+          link.className = 'show-more';
+          link.textContent = 'show more…';
+          let expanded = false;
+          link.onclick = function(e) {
+            e.stopPropagation();
+            expanded = !expanded;
+            contentDiv.textContent = expanded ? full : short;
+            link.textContent = expanded ? 'show less' : 'show more…';
+          };
+          el.appendChild(link);
+        }
+        el.dataset.rendered = '1';
+      }
+      el.style.display = 'block';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  document.querySelectorAll('.pill-date[data-ts]').forEach(function(el) {
+    const d = new Date(parseInt(el.getAttribute('data-ts'), 10));
+    el.textContent = d.toLocaleString(undefined, {
+      weekday: 'long', month: 'short', day: 'numeric',
+      year: 'numeric', hour: 'numeric', minute: '2-digit'
+    });
+  });
+</script>
+{% endblock %}

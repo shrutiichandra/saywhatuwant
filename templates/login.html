@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <a href="/register">Register</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:400px;margin:0 auto">
+  <h1>Log In</h1>
+  {% if let Some(err) = error %}
+    <p class="error" style="margin-bottom:0.75rem">{{ err }}</p>
+  {% endif %}
+  <form method="post" action="/login">
+    <input type="text" name="email" placeholder="Email or username" required/>
+    <input type="password" name="password" placeholder="Password" required/>
+    <button type="submit">Log In</button>
+  </form>
+  <p style="margin-top:1rem;font-size:0.9rem">No account? <a href="/register">Register</a> &middot; <a href="/forgot-password">Forgot password?</a></p>
+</div>
+{% endblock %}

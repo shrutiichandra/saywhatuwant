@@ -1,0 +1,7 @@
+/target
+.env
+Screenshot.*
+*.pdf
+requirements.txt
+.vscode
+*.png
