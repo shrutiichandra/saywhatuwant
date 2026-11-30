@@ -232,9 +232,10 @@ fn send_reset_email(to: &str, link: &str) -> Result<(), Box<dyn std::error::Erro
     let smtp_port: u16 = std::env::var("SMTP_PORT").unwrap_or_else(|_| "587".into()).parse()?;
     let smtp_user = std::env::var("SMTP_USER")?;
     let smtp_pass = std::env::var("SMTP_PASS")?;
+    let smtp_from = std::env::var("SMTP_FROM").unwrap_or_else(|_| smtp_user.clone());
 
     let email = Message::builder()
-        .from(smtp_user.parse()?)
+        .from(smtp_from.parse()?)
         .to(to.parse()?)
         .subject("Reset your SayWhatUWant password")
         .header(ContentType::TEXT_PLAIN)

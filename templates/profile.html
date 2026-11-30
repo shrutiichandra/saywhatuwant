@@ -14,7 +14,7 @@
 {% block content %}
 <h1>@{{ username }}</h1>
 {% if posts.is_empty() %}
-  <p style="color:#888">No public posts yet.</p>
+  <p style="color:var(--soft)">No public posts yet.</p>
 {% else %}
   {% for post in posts %}
   <div class="card">

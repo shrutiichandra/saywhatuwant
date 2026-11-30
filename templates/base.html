@@ -4,37 +4,45 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>SayWhatUWant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f9f9f9; color: #222; }
-    a { color: #555; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    nav { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 0 1.5rem; display: flex; align-items: center; gap: 1.5rem; height: 52px; }
-    nav .brand { font-weight: 700; font-size: 1.1rem; color: #111; }
+    :root { --paper:#faf7f2; --ink:#2b2622; --soft:#8a8178; --line:#e8e1d7; --accent:#8c5e3c; --danger:#a4433a; }
+    body { font-family: 'Dosis', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--paper); color: var(--ink); font-size: 1.1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--soft); text-decoration: none; transition: color .15s; }
+    a:hover { color: var(--ink); }
+    nav { padding: 0 1.5rem; display: flex; align-items: center; gap: 1.5rem; height: 64px; font-size: 0.95rem; max-width: 720px; margin: 0 auto; }
+    nav .brand { font-size: 1.15rem; font-style: normal; color: var(--ink); letter-spacing: .01em; }
     nav .spacer { flex: 1; }
-    .container { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    .card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
-    .card .meta { font-size: 0.8rem; color: #888; margin-top: 0.5rem; }
-    .card .content { white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
-    .card .private-badge { font-size: 0.7rem; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; margin-left: 0.5rem; }
-    form { display: flex; flex-direction: column; gap: 0.75rem; }
+    .container { max-width: 640px; margin: 1.5rem auto 4rem; padding: 0 1.5rem; }
+    .card { border-bottom: 1px solid var(--line); padding: 1.5rem 0; }
+    .card .meta { font-size: 0.8rem; color: var(--soft); margin-top: 0.6rem; }
+    .card .content { white-space: pre-wrap; word-break: break-word; line-height: 1.8; }
+    .card .private-badge { font-size: 0.7rem; color: var(--soft); margin-left: 0.5rem; }
+    form { display: flex; flex-direction: column; gap: 0.9rem; }
     input[type="text"], input[type="email"], input[type="password"], textarea {
-      border: 1px solid #d0d0d0; border-radius: 6px; padding: 0.6rem 0.75rem; font-size: 1rem; width: 100%;
+      font-family: inherit; color: var(--ink); background: transparent; border: none; border-bottom: 1px solid var(--line);
+      border-radius: 0; padding: 0.6rem 0; font-size: 1.05rem; width: 100%; outline: none; transition: border-color .15s;
     }
-    textarea { min-height: 120px; resize: vertical; }
-    button, .btn { background: #111; color: #fff; border: none; border-radius: 6px; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
-    button:hover, .btn:hover { background: #333; }
-    .btn-outline { background: transparent; color: #111; border: 1px solid #bbb; }
-    .btn-outline:hover { background: #f0f0f0; }
-    .btn-danger { background: #c0392b; }
-    .btn-danger:hover { background: #a93226; }
-    .error { color: #c0392b; font-size: 0.9rem; }
-    h1 { font-size: 1.4rem; margin-bottom: 1.25rem; }
+    input:focus, textarea:focus { border-bottom-color: var(--accent); }
+    ::placeholder { color: #b8afa4; font-style: normal; }
+    textarea { min-height: 50vh; resize: none; line-height: 1.8; border-bottom: none; font-size: 1.15rem; }
+    button, .btn { font-family: inherit; background: var(--ink); color: var(--paper); border: none; border-radius: 999px; padding: 0.55rem 1.4rem; font-size: 0.95rem; cursor: pointer; transition: background .15s; align-self: flex-start; }
+    button:hover, .btn:hover { background: var(--accent); }
+    .btn-outline { background: transparent; color: var(--soft); padding: 0; font-size: 0.95rem; }
+    .btn-outline:hover { background: transparent; color: var(--ink); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: #82332c; }
+    .error { color: var(--danger); font-size: 0.9rem; }
+    h1 { font-size: 1.6rem; font-weight: 400; font-style: normal; margin-bottom: 1.5rem; }
+    h2 { font-weight: 400; }
     .actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
     label { font-size: 0.9rem; display: flex; align-items: center; gap: 0.4rem; }
     .tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
-    .tabs a { padding: 0.4rem 0; font-size: 0.95rem; color: #888; border-bottom: 2px solid transparent; }
-    .tabs a.active { color: #111; border-bottom-color: #111; }
+    .tabs a { padding: 0.4rem 0; font-size: 0.95rem; color: var(--soft); border-bottom: 1px solid transparent; }
+    .tabs a.active { color: var(--ink); border-bottom-color: var(--ink); }
   </style>
 </head>
 <body>

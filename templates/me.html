@@ -7,9 +7,9 @@
 {% endblock %}
 
 {% block content %}
-<h1>my journal</h1>
+<h1>{{ username }}'s journal</h1>
 {% if posts.is_empty() %}
-  <p style="color:#888;margin-top:1rem">Nothing here yet. <a href="/write">Write something.</a></p>
+  <p class="empty">Nothing here yet. <a href="/write">Write something.</a></p>
 {% else %}
   <div class="journal-list">
     {% for post in posts %}
@@ -29,28 +29,27 @@
 {% endif %}
 
 <style>
-  h1 { font-size: 1.1rem; font-weight: 500; color: #444; margin-bottom: 1.5rem; }
-  .journal-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  h1 { margin-bottom: 1rem; }
+  .journal-list { display: flex; flex-direction: column; }
+  .journal-item { border-bottom: 1px solid var(--line); }
   .journal-pill {
-    display: flex; align-items: center; justify-content: space-between;
-    border: 1.5px solid #222; border-radius: 999px;
-    padding: 0.75rem 1.25rem;
-    cursor: pointer; background: #fff; transition: background 0.15s; user-select: none;
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 1.1rem 0; cursor: pointer; user-select: none;
   }
-  .journal-pill:hover { background: #f5f5f5; }
-  .pill-date { font-size: 1rem; font-weight: 500; color: #111; }
+  .pill-date { font-size: 1.1rem; color: var(--ink); transition: color .15s; }
+  .journal-pill:hover .pill-date { color: var(--accent); }
   .delete-btn {
-    background: none; border: none; color: #888; font-size: 0.85rem;
-    cursor: pointer; padding: 0;
+    background: none; border: none; color: var(--soft); font-size: 0.8rem; font-style: normal;
+    cursor: pointer; padding: 0; opacity: 0; transition: opacity .15s, color .15s;
   }
-  .delete-btn:hover { color: #c0392b; }
-  .journal-entry {
-    border: 1.5px solid #ddd; border-radius: 12px;
-    padding: 1rem 1.25rem; margin-top: 0.25rem; background: #fff;
-  }
-  .entry-content { white-space: pre-wrap; word-break: break-word; line-height: 1.7; color: #222; }
-  .show-more { color: #555; font-size: 0.85rem; cursor: pointer; margin-top: 0.5rem; display: inline-block; }
-  .show-more:hover { text-decoration: underline; }
+  .journal-pill:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { color: var(--danger); background: none; }
+  .journal-entry { padding: 0 0 1.5rem; }
+  .entry-content { white-space: pre-wrap; word-break: break-word; line-height: 1.85; font-size: 1.05rem; }
+  .show-more { color: var(--soft); font-size: 0.85rem; font-style: normal; cursor: pointer; margin-top: 0.75rem; display: inline-block; }
+  .show-more:hover { color: var(--ink); }
+  .empty { color: var(--soft); font-style: normal; margin-top: 3rem; text-align: center; }
+  @media (hover: none) { .delete-btn { opacity: 1; } }
 </style>
 
 <script>
@@ -63,6 +62,14 @@
       short: words.slice(0, WORD_LIMIT).join(' ') + '…',
       full: text
     };
+  }
+
+  function formatStamp(ms) {
+    const d = new Date(ms);
+    const day = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const md = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return day + ', ' + md + ' ' + d.getFullYear() + ' ' + time;
   }
 
   function toggleEntry(id) {
@@ -97,11 +104,7 @@
   }
 
   document.querySelectorAll('.pill-date[data-ts]').forEach(function(el) {
-    const d = new Date(parseInt(el.getAttribute('data-ts'), 10));
-    el.textContent = d.toLocaleString(undefined, {
-      weekday: 'long', month: 'short', day: 'numeric',
-      year: 'numeric', hour: 'numeric', minute: '2-digit'
-    });
+    el.textContent = formatStamp(parseInt(el.getAttribute('data-ts'), 10));
   });
 </script>
 {% endblock %}

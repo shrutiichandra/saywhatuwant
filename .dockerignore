@@ -1,0 +1,10 @@
+# flyctl launch added from .gitignore
+target
+**/.env
+**/Screenshot.*
+**/*.pdf
+**/requirements.txt
+**/.vscode
+**/*.png
+fly.toml
+.git

@@ -13,7 +13,7 @@
   <form method="post" action="/register">
     <input type="email" name="email" placeholder="Email" required/>
     <input type="text" name="username" placeholder="Username" pattern="[a-z0-9_]+" title="Lowercase letters, numbers, underscores" required/>
-    <input type="password" name="password" placeholder="Password" minlength="8" required/>
+    <input type="password" name="password" placeholder="Password (minimum 8 chars)" minlength="8" required/>
     <button type="submit">Register</button>
   </form>
   <p style="margin-top:1rem;font-size:0.9rem">Already have an account? <a href="/login">Log in</a></p>
