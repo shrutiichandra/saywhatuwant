@@ -81,18 +81,31 @@ fly postgres attach saywhatuwant-db
 
 This auto-sets `DATABASE_URL` as a secret.
 
+To inspect the database from your machine (for example with TablePlus), open a tunnel and connect
+to `localhost:5432`. The credentials are in the `DATABASE_URL` secret
+(`fly ssh console -a saywhatuwant -C "printenv DATABASE_URL"`).
+
+```bash
+fly proxy 5432:5432 -a saywhatuwant-db
+```
+
 ### 5. Set environment secrets
 
 ```bash
-fly secrets set \
-  ENCRYPTION_KEY="$(openssl rand -base64 48)" \
-  SESSION_SECRET="$(openssl rand -base64 64)" \
+fly secrets set -a saywhatuwant \
+  JWT_SECRET="$(openssl rand -hex 32)" \
   BASE_URL="https://saywhatuwant.fly.dev" \
-  SMTP_HOST="smtp.gmail.com" \
+  SMTP_HOST="smtp-relay.brevo.com" \
   SMTP_PORT="587" \
-  SMTP_USER="you@gmail.com" \
-  SMTP_PASS="your-gmail-app-password"
+  SMTP_USER="<your SMTP login>" \
+  SMTP_PASS="<your SMTP key>" \
+  SMTP_FROM="<a sender address verified with your provider>"
 ```
+
+- Registration requires email verification, so SMTP must work in production.
+- `BASE_URL` is used to build the links in emails; it must be the public https URL.
+- Journal entries are encrypted in the browser, so the server holds no encryption key.
+- Never put real secret values in this file. Check what is set with `fly secrets list`.
 
 ### 6. Deploy
 
@@ -106,12 +119,11 @@ App will be live at `https://saywhatuwant.fly.dev`
 
 ## Pre-deploy Checklist
 
-- [ ] `ENCRYPTION_KEY` is a strong random secret (not the placeholder)
-- [ ] `SESSION_SECRET` is a strong random secret
-- [ ] SMTP credentials are set and tested locally
-- [ ] `BASE_URL` is set to the production domain
+- [ ] `JWT_SECRET` is a strong random secret (32+ characters)
+- [ ] SMTP credentials are set and a verification email arrives
+- [ ] `BASE_URL` is set to the production https URL
 - [ ] `fly.toml` has `force_https = true`
-- [ ] Test register → write → /me → delete locally before deploying
+- [ ] Test register → verify email → set up encryption → write → /me → delete locally before deploying
 
 ---
 
