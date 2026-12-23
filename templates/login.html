@@ -10,11 +10,18 @@
   {% if let Some(err) = error %}
     <p class="error" style="margin-bottom:0.75rem">{{ err }}</p>
   {% endif %}
+  {% if let Some(addr) = resend_email %}
+    <form method="post" action="/resend-verification" style="margin-bottom:1rem">
+      <input type="hidden" name="email" value="{{ addr }}"/>
+      <button type="submit">Resend verification email</button>
+    </form>
+  {% endif %}
   <form method="post" action="/login">
-    <input type="text" name="email" placeholder="Email or username" required/>
-    <input type="password" name="password" placeholder="Password" required/>
+    <input type="text" name="email" placeholder="Email or username" autocomplete="username" required/>
+    <input type="password" name="password" placeholder="Password" autocomplete="current-password" required/>
     <button type="submit">Log In</button>
   </form>
   <p style="margin-top:1rem;font-size:0.9rem">No account? <a href="/register">Register</a> &middot; <a href="/forgot-password">Forgot password?</a></p>
+  <p class="field-hint" style="margin-top:0.75rem">After 3 wrong passwords an account is locked for 24 hours.</p>
 </div>
 {% endblock %}

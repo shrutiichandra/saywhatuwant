@@ -11,9 +11,10 @@
     <p class="error" style="margin-bottom:0.75rem">{{ err }}</p>
   {% endif %}
   <form method="post" action="/register">
-    <input type="email" name="email" placeholder="Email" required/>
-    <input type="text" name="username" placeholder="Username" pattern="[a-z0-9_]+" title="Lowercase letters, numbers, underscores" required/>
-    <input type="password" name="password" placeholder="Password (minimum 8 chars)" minlength="8" required/>
+    <input type="email" name="email" placeholder="Email" autocomplete="email" required/>
+    <input type="text" name="username" placeholder="Username" pattern="[a-z0-9_]{3,30}" title="3-30 characters: lowercase letters, numbers, underscores" autocomplete="username" required/>
+    <input type="password" name="password" placeholder="Password" minlength="10" maxlength="128" autocomplete="new-password" required/>
+    <p class="field-hint">At least 10 characters, with a letter and a number. We'll email you a link to verify your address.</p>
     <button type="submit">Register</button>
   </form>
   <p style="margin-top:1rem;font-size:0.9rem">Already have an account? <a href="/login">Log in</a></p>

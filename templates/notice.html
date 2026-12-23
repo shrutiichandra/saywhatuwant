@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <a href="/login">Login</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:440px;margin:0 auto">
+  <h1>{{ title }}</h1>
+  <p style="margin-bottom:1rem">{{ message }}</p>
+  <p><a href="{{ link_href }}">{{ link_text }}</a></p>
+</div>
+{% endblock %}

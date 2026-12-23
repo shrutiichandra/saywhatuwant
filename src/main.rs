@@ -1,6 +1,8 @@
 mod routes;
 mod crypto;
 mod jwt;
+mod mail;
+mod password_rules;
 
 use axum::Router;
 use dotenvy::dotenv;

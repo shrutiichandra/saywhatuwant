@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <a href="/login">Login</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:400px;margin:0 auto">
+  <h1>Resend verification email</h1>
+  {% if let Some(msg) = message %}
+    <p class="notice" style="margin-bottom:0.75rem">{{ msg }}</p>
+  {% endif %}
+  <form method="post" action="/resend-verification">
+    <input type="email" name="email" placeholder="Your email address" required/>
+    <button type="submit">Send link</button>
+  </form>
+  <p style="margin-top:1rem;font-size:0.9rem"><a href="/login">Back to login</a></p>
+</div>
+{% endblock %}
