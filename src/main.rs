@@ -1,6 +1,7 @@
 mod routes;
 mod jwt;
 mod mail;
+mod headers;
 mod password_rules;
 
 use axum::Router;
@@ -43,6 +44,7 @@ async fn main() {
     let app = Router::new()
         .merge(routes::router())
         .nest_service("/static", ServeDir::new("static"))
+        .layer(axum::middleware::from_fn(headers::security_headers))
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
