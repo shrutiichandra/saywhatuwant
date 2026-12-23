@@ -32,22 +32,8 @@
     <li>We can't see their contents.</li>
   </ul>
 
-  <h2>An honest limit</h2>
-  <p>Your browser runs code that our server delivers. Anyone who could change that code could, in theory, capture your passphrase. We keep the code small, we load nothing from other websites, and our security headers block injected scripts, but no web service can fully rule this out.</p>
-
-  <h2>Your account</h2>
-  <ul>
-    <li>Passwords are stored only as Argon2 hashes, and must be at least 10 characters with a letter and a number.</li>
-    <li>Email addresses are verified when you sign up or change them.</li>
-    <li>After 3 wrong passwords, an account is locked for 24 hours. Password reset is not available while it is locked.</li>
-    <li>Our sign-up, login and reset pages answer the same way whether or not an address has an account, so they can't be used to find out who uses the site.</li>
-    <li>Login sessions are signed tokens in a secure, HttpOnly cookie that expire after 7 days.</li>
-    <li>You can delete your account and all your entries at any time from the Account page.</li>
-  </ul>
-
   <h2>Connections and privacy</h2>
   <ul>
-    <li>All traffic uses HTTPS, and browsers are told to insist on it.</li>
     <li><strong>No third-party trackers.</strong> No analytics, no advertising, no tracking pixels, and no fonts, scripts or images loaded from other companies. Your browser talks only to this site, and a strict Content-Security-Policy enforces that.</li>
     <li>We don't sell or share your data. We use an email service only to send you the verification and password-reset messages you ask for.</li>
   </ul>
