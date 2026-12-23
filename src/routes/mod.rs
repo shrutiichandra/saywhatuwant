@@ -3,6 +3,7 @@ pub mod posts;
 pub mod profile;
 pub mod account;
 pub mod keys;
+pub mod pages;
 
 use axum::{Router, routing::{get, post}};
 use crate::AppState;
@@ -10,6 +11,7 @@ use crate::AppState;
 pub fn router() -> Router<AppState> {
     Router::new()
         // Public
+        .route("/security", get(pages::security_page))
         .route("/register", get(auth::register_page).post(auth::register))
         .route("/login", get(auth::login_page).post(auth::login))
         .route("/logout", post(auth::logout))

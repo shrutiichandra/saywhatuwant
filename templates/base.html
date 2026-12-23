@@ -40,8 +40,11 @@
     label { font-size: 0.9rem; display: flex; align-items: center; gap: 0.4rem; }
     .tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
     .tabs a { padding: 0.4rem 0; font-size: 0.95rem; color: var(--soft); border-bottom: 1px solid transparent; }
+    footer { max-width: 640px; margin: 0 auto 2rem; padding: 0 1.5rem; font-size: 0.8rem; color: var(--soft); }
+    footer a { text-decoration: underline; }
     .field-hint { font-size: 0.8rem; color: var(--soft); margin-top: -0.4rem; }
     .notice { color: var(--accent); font-size: 0.9rem; }
+    .prose p, .prose ul { margin-bottom: 1rem; } .prose ul { padding-left: 1.2rem; } .prose h2 { font-size: 1.2rem; margin: 1.6rem 0 0.5rem; }
     .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95rem; word-break: break-all; background: #f1ebe2; padding: 0.8rem 1rem; border-radius: 6px; }
     .tabs a.active { color: var(--ink); border-bottom-color: var(--ink); }
   </style>
@@ -56,6 +59,9 @@
 <div class="container">
   {% block content %}{% endblock %}
 </div>
+<footer>
+  <a href="/security">How we protect your data</a> &middot; No third-party trackers
+</footer>
 <script src="/static/e2ee.js" defer></script>
 <script src="/static/app.js" defer></script>
 </body>

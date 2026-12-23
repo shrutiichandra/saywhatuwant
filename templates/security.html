@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <a href="/login">Login</a>
+  <a href="/register">Register</a>
+{% endblock %}
+
+{% block content %}
+<div class="prose">
+  <h1>How we protect your data</h1>
+  <p>SayWhatUWant is a private journal. This page says plainly what we do, and what we can and can't see.</p>
+
+  <h2>Your entries are end-to-end encrypted</h2>
+  <ul>
+    <li>When you set up your journal, your browser creates a random encryption key. That key is locked with your <strong>encryption passphrase</strong>, which is separate from your login password.</li>
+    <li>Every entry is encrypted in your browser (AES-256-GCM) <em>before</em> it is sent to us. We store only ciphertext.</li>
+    <li>Your passphrase, your recovery key and your unlocked key never leave your browser. We don't have them, so <strong>we cannot read your entries</strong>, and neither can anyone who obtains our database or backups.</li>
+    <li>Your passphrase is stretched with PBKDF2-SHA256 (600,000 rounds) so it is expensive to guess.</li>
+    <li>While you are logged in, the unlocked key is kept in your browser in a form scripts cannot read out. It is removed when you log out.</li>
+  </ul>
+
+  <h2>What this means for you</h2>
+  <ul>
+    <li><strong>We can't recover your entries.</strong> If you forget your passphrase, your recovery key is the only way back in. If you lose both, the entries are gone for good.</li>
+    <li>Resetting your login password by email does <strong>not</strong> unlock your journal, because that password is a different secret.</li>
+  </ul>
+
+  <h2>What we can still see</h2>
+  <ul>
+    <li>Your email address and username.</li>
+    <li>When you write entries, how many there are, and roughly how long they are.</li>
+    <li>We can't see their contents.</li>
+  </ul>
+
+  <h2>An honest limit</h2>
+  <p>Your browser runs code that our server delivers. Anyone who could change that code could, in theory, capture your passphrase. We keep the code small, we load nothing from other websites, and our security headers block injected scripts, but no web service can fully rule this out.</p>
+
+  <h2>Your account</h2>
+  <ul>
+    <li>Passwords are stored only as Argon2 hashes, and must be at least 10 characters with a letter and a number.</li>
+    <li>Email addresses are verified when you sign up or change them.</li>
+    <li>After 3 wrong passwords, an account is locked for 24 hours. Password reset is not available while it is locked.</li>
+    <li>Our sign-up, login and reset pages answer the same way whether or not an address has an account, so they can't be used to find out who uses the site.</li>
+    <li>Login sessions are signed tokens in a secure, HttpOnly cookie that expire after 7 days.</li>
+    <li>You can delete your account and all your entries at any time from the Account page.</li>
+  </ul>
+
+  <h2>Connections and privacy</h2>
+  <ul>
+    <li>All traffic uses HTTPS, and browsers are told to insist on it.</li>
+    <li><strong>No third-party trackers.</strong> No analytics, no advertising, no tracking pixels, and no fonts, scripts or images loaded from other companies. Your browser talks only to this site, and a strict Content-Security-Policy enforces that.</li>
+    <li>We don't sell or share your data. We use an email service only to send you the verification and password-reset messages you ask for.</li>
+  </ul>
+
+  <p><a href="/">Back to the journal</a></p>
+</div>
+{% endblock %}
