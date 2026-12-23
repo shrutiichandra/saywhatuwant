@@ -5,11 +5,10 @@ use axum::{
     Form,
 };
 use serde::Deserialize;
-use tower_sessions::Session;
 use uuid::Uuid;
 
 use crate::{AppState, crypto};
-use super::auth::get_session_user_id;
+use crate::jwt::AuthUser;
 
 #[derive(Template)]
 #[template(path = "write.html")]
@@ -22,21 +21,15 @@ pub struct PostForm {
     content: String,
 }
 
-pub async fn write_page(session: Session) -> impl IntoResponse {
-    if get_session_user_id(&session).await.is_none() {
-        return Redirect::to("/login").into_response();
-    }
-    WriteTemplate { error: None }.into_response()
+pub async fn write_page(_user: AuthUser) -> impl IntoResponse {
+    WriteTemplate { error: None }
 }
 
 pub async fn create_post(
     State(state): State<AppState>,
-    session: Session,
+    AuthUser(user_id): AuthUser,
     Form(form): Form<PostForm>,
 ) -> impl IntoResponse {
-    let Some(user_id) = get_session_user_id(&session).await else {
-        return Redirect::to("/login").into_response();
-    };
 
     let content = form.content.trim().to_string();
     if content.is_empty() {
@@ -59,12 +52,9 @@ pub async fn create_post(
 
 pub async fn delete_post(
     State(state): State<AppState>,
-    session: Session,
+    AuthUser(user_id): AuthUser,
     Path(id): Path<Uuid>,
 ) -> impl IntoResponse {
-    let Some(user_id) = get_session_user_id(&session).await else {
-        return Redirect::to("/login").into_response();
-    };
 
     sqlx::query("DELETE FROM posts WHERE id = $1 AND author_id = $2")
         .bind(id)

@@ -6,7 +6,7 @@ use axum::{
 };
 use serde::Deserialize;
 use sqlx::Row;
-use tower_sessions::Session;
+use axum_extra::extract::cookie::CookieJar;
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use argon2::password_hash::{SaltString, rand_core::OsRng};
 use chrono::{Utc, Duration};
@@ -20,8 +20,6 @@ use rand::Rng;
 use uuid::Uuid;
 
 use crate::AppState;
-
-const SESSION_USER_KEY: &str = "user_id";
 
 #[derive(Template)] #[template(path = "register.html")]
 struct RegisterTemplate { error: Option<String> }
@@ -56,7 +54,7 @@ pub async fn register_page() -> impl IntoResponse {
 
 pub async fn register(
     State(state): State<AppState>,
-    session: Session,
+    jar: CookieJar,
     Form(form): Form<RegisterForm>,
 ) -> impl IntoResponse {
     let email = form.email.trim().to_lowercase();
@@ -89,8 +87,7 @@ pub async fn register(
     .bind(&email).bind(&username).bind(&password_hash)
     .fetch_one(&state.db).await.unwrap();
 
-    session.insert(SESSION_USER_KEY, user_id).await.unwrap();
-    Redirect::to("/me").into_response()
+    (jar.add(state.jwt.login_cookie(user_id)), Redirect::to("/me")).into_response()
 }
 
 pub async fn login_page() -> impl IntoResponse {
@@ -99,7 +96,7 @@ pub async fn login_page() -> impl IntoResponse {
 
 pub async fn login(
     State(state): State<AppState>,
-    session: Session,
+    jar: CookieJar,
     Form(form): Form<LoginForm>,
 ) -> impl IntoResponse {
     let identifier = form.email.trim().to_lowercase();
@@ -122,13 +119,11 @@ pub async fn login(
         return LoginTemplate { error: Some("Invalid email or password.".into()) }.into_response();
     }
 
-    session.insert(SESSION_USER_KEY, user_id).await.unwrap();
-    Redirect::to("/me").into_response()
+    (jar.add(state.jwt.login_cookie(user_id)), Redirect::to("/me")).into_response()
 }
 
-pub async fn logout(session: Session) -> impl IntoResponse {
-    session.flush().await.unwrap();
-    Redirect::to("/login")
+pub async fn logout(State(state): State<AppState>, jar: CookieJar) -> impl IntoResponse {
+    (jar.add(state.jwt.logout_cookie()), Redirect::to("/login"))
 }
 
 pub async fn forgot_password_page() -> impl IntoResponse {
@@ -249,8 +244,4 @@ fn send_reset_email(to: &str, link: &str) -> Result<(), Box<dyn std::error::Erro
 
     mailer.send(&email)?;
     Ok(())
-}
-
-pub async fn get_session_user_id(session: &Session) -> Option<Uuid> {
-    session.get::<Uuid>(SESSION_USER_KEY).await.unwrap_or(None)
 }

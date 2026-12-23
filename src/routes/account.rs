@@ -6,11 +6,11 @@ use axum::{
 };
 use serde::Deserialize;
 use sqlx::Row;
-use tower_sessions::Session;
+use axum_extra::extract::cookie::CookieJar;
 use uuid::Uuid;
 
 use crate::AppState;
-use super::auth::get_session_user_id;
+use crate::jwt::AuthUser;
 
 #[allow(dead_code)]
 #[derive(Template)]
@@ -27,21 +27,15 @@ pub struct UpdateEmailForm {
     email: String,
 }
 
-pub async fn account_page(State(state): State<AppState>, session: Session) -> impl IntoResponse {
-    let Some(user_id) = get_session_user_id(&session).await else {
-        return Redirect::to("/login").into_response();
-    };
+pub async fn account_page(State(state): State<AppState>, AuthUser(user_id): AuthUser) -> impl IntoResponse {
     render_account(&state, user_id, None, None).await.into_response()
 }
 
 pub async fn update_email(
     State(state): State<AppState>,
-    session: Session,
+    AuthUser(user_id): AuthUser,
     Form(form): Form<UpdateEmailForm>,
 ) -> impl IntoResponse {
-    let Some(user_id) = get_session_user_id(&session).await else {
-        return Redirect::to("/login").into_response();
-    };
 
     let new_email = form.email.trim().to_lowercase();
     if new_email.is_empty() {
@@ -67,18 +61,15 @@ pub async fn update_email(
 
 pub async fn delete_account(
     State(state): State<AppState>,
-    session: Session,
+    AuthUser(user_id): AuthUser,
+    jar: CookieJar,
 ) -> impl IntoResponse {
-    let Some(user_id) = get_session_user_id(&session).await else {
-        return Redirect::to("/login").into_response();
-    };
 
     sqlx::query("DELETE FROM users WHERE id = $1")
         .bind(user_id)
         .execute(&state.db).await.unwrap();
 
-    session.flush().await.unwrap();
-    Redirect::to("/register").into_response()
+    (jar.add(state.jwt.logout_cookie()), Redirect::to("/register")).into_response()
 }
 
 async fn render_account(

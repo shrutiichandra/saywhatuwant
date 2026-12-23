@@ -2,11 +2,10 @@ use askama_axum::Template;
 use axum::{extract::State, response::IntoResponse};
 use chrono::{DateTime, Utc};
 use sqlx::Row;
-use tower_sessions::Session;
 use uuid::Uuid;
 
 use crate::{AppState, crypto::{self, EncKey}};
-use super::auth::get_session_user_id;
+use crate::jwt::AuthUser;
 
 pub struct PostRow {
     pub id: Uuid,
@@ -32,10 +31,7 @@ struct MeTemplate {
     posts: Vec<PostRow>,
 }
 
-pub async fn my_profile(State(state): State<AppState>, session: Session) -> impl IntoResponse {
-    let Some(user_id) = get_session_user_id(&session).await else {
-        return axum::response::Redirect::to("/login").into_response();
-    };
+pub async fn my_profile(State(state): State<AppState>, AuthUser(user_id): AuthUser) -> impl IntoResponse {
 
     let user_row = sqlx::query("SELECT username FROM users WHERE id = $1")
         .bind(user_id)
@@ -59,5 +55,5 @@ pub async fn my_profile(State(state): State<AppState>, session: Session) -> impl
 
     let posts = rows.into_iter().map(|r| map_post_row(r, &state.enc_key)).collect();
 
-    MeTemplate { username, posts }.into_response()
+    MeTemplate { username, posts }
 }
