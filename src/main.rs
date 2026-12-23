@@ -1,5 +1,4 @@
 mod routes;
-mod crypto;
 mod jwt;
 mod mail;
 mod password_rules;
@@ -11,12 +10,9 @@ use tower_http::services::ServeDir;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use std::env;
 
-use crypto::EncKey;
-
 #[derive(Clone)]
 pub struct AppState {
     pub db: sqlx::PgPool,
-    pub enc_key: EncKey,
     pub jwt: jwt::JwtConfig,
 }
 
@@ -42,11 +38,7 @@ async fn main() {
     let cookie_secure = env::var("COOKIE_SECURE").map(|v| v != "false").unwrap_or(true);
     let jwt = jwt::JwtConfig::new(&jwt_secret, cookie_secure);
 
-    let encryption_key_secret = env::var("ENCRYPTION_KEY")
-        .expect("ENCRYPTION_KEY must be set");
-    let enc_key = crypto::derive_key(&encryption_key_secret);
-
-    let state = AppState { db, enc_key, jwt };
+    let state = AppState { db, jwt };
 
     let app = Router::new()
         .merge(routes::router())

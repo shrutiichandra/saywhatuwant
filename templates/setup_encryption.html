@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <form method="post" action="/logout" data-logout style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
+{% endblock %}
+
+{% block content %}
+<div data-page="setup" data-uid="{{ uid }}" hidden></div>
+<div style="max-width:480px;margin:0 auto">
+  <h1>Protect your journal</h1>
+  <p style="margin-bottom:1rem">Choose an <strong>encryption passphrase</strong>. Your entries are encrypted in your browser with a key that only this passphrase unlocks, so nobody else can read them, including us.</p>
+  <p class="error" id="err" style="display:none;margin-bottom:0.75rem"></p>
+  <form id="setup-form">
+    <input type="password" id="passphrase" placeholder="Encryption passphrase (12+ characters)" minlength="12" autocomplete="new-password" required/>
+    <input type="password" id="passphrase2" placeholder="Repeat passphrase" minlength="12" autocomplete="new-password" required/>
+    <p class="field-hint">This is separate from your login password. We never receive it and cannot reset it. A few random words work well.</p>
+    <button type="submit">Create my keys</button>
+  </form>
+
+  <div id="recovery-panel" style="display:none">
+    <h2 style="font-size:1.2rem;margin-bottom:0.5rem">Save your recovery key</h2>
+    <p style="margin-bottom:0.75rem">If you forget your passphrase, this key is the <strong>only</strong> way back into your entries. We can't recover them for you. Store it somewhere safe, such as a password manager.</p>
+    <p class="mono" id="recovery-text" style="margin-bottom:0.75rem"></p>
+    <p style="margin-bottom:1rem"><button type="button" id="download-key">Download as a file</button></p>
+    <label style="margin-bottom:1rem"><input type="checkbox" id="saved"/> I have saved my recovery key</label>
+    <button type="button" id="continue" disabled>Continue to my journal</button>
+  </div>
+</div>
+{% endblock %}

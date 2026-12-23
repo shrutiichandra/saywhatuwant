@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <form method="post" action="/logout" data-logout style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
+{% endblock %}
+
+{% block content %}
+<div data-page="unlock" data-uid="{{ uid }}" hidden></div>
+<div style="max-width:400px;margin:0 auto">
+  <h1>Unlock your journal</h1>
+  <p style="margin-bottom:1rem">Enter your encryption passphrase. It stays in your browser and is never sent to us.</p>
+  <p class="error" id="err" style="display:none;margin-bottom:0.75rem"></p>
+  <form id="unlock-form" style="display:none">
+    <input type="password" id="passphrase" placeholder="Encryption passphrase" autocomplete="current-password" required/>
+    <button type="submit">Unlock</button>
+  </form>
+  <p style="margin-top:1rem;font-size:0.9rem"><a href="/recover">Forgot your passphrase? Use your recovery key</a></p>
+  <p class="field-hint" style="margin-top:0.5rem">Your login password and your encryption passphrase are different things. Resetting your login password does not unlock your entries.</p>
+</div>
+{% endblock %}

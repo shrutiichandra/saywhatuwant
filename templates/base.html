@@ -44,6 +44,7 @@
     .tabs a { padding: 0.4rem 0; font-size: 0.95rem; color: var(--soft); border-bottom: 1px solid transparent; }
     .field-hint { font-size: 0.8rem; color: var(--soft); margin-top: -0.4rem; }
     .notice { color: var(--accent); font-size: 0.9rem; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95rem; word-break: break-all; background: #f1ebe2; padding: 0.8rem 1rem; border-radius: 6px; }
     .tabs a.active { color: var(--ink); border-bottom-color: var(--ink); }
   </style>
 </head>
@@ -57,5 +58,7 @@
 <div class="container">
   {% block content %}{% endblock %}
 </div>
+<script src="/static/e2ee.js" defer></script>
+<script src="/static/app.js" defer></script>
 </body>
 </html>

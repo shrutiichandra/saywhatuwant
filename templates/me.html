@@ -3,10 +3,11 @@
 {% block nav_auth %}
   <a href="/write">+ Write</a>
   <a href="/account">Account</a>
-  <form method="post" action="/logout" style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
+  <form method="post" action="/logout" data-logout style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
 {% endblock %}
 
 {% block content %}
+<div data-page="me" data-uid="{{ uid }}" hidden></div>
 <h1>{{ username }}'s journal</h1>
 {% if posts.is_empty() %}
   <p class="empty">Nothing here yet. <a href="/write">Write something.</a></p>
@@ -14,14 +15,14 @@
   <div class="journal-list">
     {% for post in posts %}
     <div class="journal-item">
-      <div class="journal-pill" onclick="toggleEntry('{{ post.id }}')">
+      <div class="journal-pill" data-toggle="{{ post.id }}">
         <span class="pill-date" data-ts="{{ post.created_at.timestamp_millis() }}">{{ post.created_at }}</span>
-        <form method="post" action="/posts/{{ post.id }}/delete" style="margin:0" onclick="event.stopPropagation()">
-          <button type="submit" class="delete-btn" onclick="return confirm('Delete this entry?')">delete</button>
+        <form method="post" action="/posts/{{ post.id }}/delete" style="margin:0" >
+          <button type="submit" class="delete-btn" data-confirm="Delete this entry?">delete</button>
         </form>
       </div>
       <div class="journal-entry" id="entry-{{ post.id }}" style="display:none"
-           data-content="{{ post.content }}">
+           data-ct="{{ post.content }}">
       </div>
     </div>
     {% endfor %}
@@ -52,59 +53,4 @@
   @media (hover: none) { .delete-btn { opacity: 1; } }
 </style>
 
-<script>
-  const WORD_LIMIT = 150;
-
-  function wordTruncate(text) {
-    const words = text.split(/\s+/);
-    if (words.length <= WORD_LIMIT) return { short: text, full: null };
-    return {
-      short: words.slice(0, WORD_LIMIT).join(' ') + '…',
-      full: text
-    };
-  }
-
-  function formatStamp(ms) {
-    const d = new Date(ms);
-    const day = d.toLocaleDateString('en-US', { weekday: 'short' });
-    const md = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    return day + ', ' + md + ' ' + d.getFullYear() + ' ' + time;
-  }
-
-  function toggleEntry(id) {
-    const el = document.getElementById('entry-' + id);
-    if (el.style.display === 'none') {
-      if (!el.dataset.rendered) {
-        const content = el.dataset.content;
-        const { short, full } = wordTruncate(content);
-        const contentDiv = document.createElement('div');
-        contentDiv.className = 'entry-content';
-        contentDiv.textContent = short;
-        el.appendChild(contentDiv);
-        if (full) {
-          const link = document.createElement('span');
-          link.className = 'show-more';
-          link.textContent = 'show more…';
-          let expanded = false;
-          link.onclick = function(e) {
-            e.stopPropagation();
-            expanded = !expanded;
-            contentDiv.textContent = expanded ? full : short;
-            link.textContent = expanded ? 'show less' : 'show more…';
-          };
-          el.appendChild(link);
-        }
-        el.dataset.rendered = '1';
-      }
-      el.style.display = 'block';
-    } else {
-      el.style.display = 'none';
-    }
-  }
-
-  document.querySelectorAll('.pill-date[data-ts]').forEach(function(el) {
-    el.textContent = formatStamp(parseInt(el.getAttribute('data-ts'), 10));
-  });
-</script>
 {% endblock %}

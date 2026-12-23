@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block nav_auth %}
+  <form method="post" action="/logout" data-logout style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
+{% endblock %}
+
+{% block content %}
+<div data-page="recover" data-uid="{{ uid }}" hidden></div>
+<div style="max-width:440px;margin:0 auto">
+  <h1>Recover with your recovery key</h1>
+  <p style="margin-bottom:1rem">Enter the recovery key you saved when you set up encryption, then choose a new passphrase. Your entries stay intact.</p>
+  <p class="error" id="err" style="display:none;margin-bottom:0.75rem"></p>
+  <form id="recover-form">
+    <input type="text" id="recovery-key" placeholder="Recovery key" autocomplete="off" spellcheck="false" required/>
+    <input type="password" id="passphrase" placeholder="New passphrase (12+ characters)" minlength="12" autocomplete="new-password" required/>
+    <input type="password" id="passphrase2" placeholder="Repeat new passphrase" minlength="12" autocomplete="new-password" required/>
+    <button type="submit">Set new passphrase</button>
+  </form>
+  <p class="field-hint" style="margin-top:1rem">Lost both your passphrase and your recovery key? Then your entries cannot be recovered by anyone. That is the price of encryption that even we can't bypass.</p>
+</div>
+{% endblock %}

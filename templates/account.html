@@ -3,7 +3,7 @@
 {% block nav_auth %}
   <a href="/me">My Journal</a>
   <a href="/write">+ Write</a>
-  <form method="post" action="/logout" style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
+  <form method="post" action="/logout" data-logout style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
 {% endblock %}
 
 {% block content %}
@@ -39,7 +39,7 @@
   <h2 style="font-size:1rem;margin-bottom:0.5rem;color:var(--danger)">Danger Zone</h2>
   <p style="font-size:0.85rem;color:var(--soft);margin-bottom:0.75rem">Deletes your account and all your journal entries permanently.</p>
   <form method="post" action="/account/delete">
-    <button type="submit" class="btn-danger btn" onclick="return confirm('Delete your account and all entries? This cannot be undone.')">Delete Account</button>
+    <button type="submit" class="btn-danger btn" data-confirm="Delete your account and all entries? This cannot be undone.">Delete Account</button>
   </form>
 </div>
 {% endblock %}

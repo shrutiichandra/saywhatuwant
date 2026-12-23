@@ -433,7 +433,8 @@ pub async fn login(State(state): State<AppState>, jar: CookieJar, Form(form): Fo
     }
 
     let user_id: Uuid = row.get("id");
-    (jar.add(state.jwt.login_cookie(user_id)), Redirect::to("/me")).into_response()
+    // /unlock asks for the encryption passphrase (or sets encryption up on first use).
+    (jar.add(state.jwt.login_cookie(user_id)), Redirect::to("/unlock")).into_response()
 }
 
 pub async fn logout(State(state): State<AppState>, jar: CookieJar) -> impl IntoResponse {
@@ -483,7 +484,11 @@ pub async fn forgot_password(State(state): State<AppState>, Form(form): Form<For
     mail::send(
         email,
         "Reset your SayWhatUWant password".into(),
-        format!("Click this link to reset your password (expires in 1 hour):\n\n{link}"),
+        format!(
+            "Click this link to reset your password (expires in 1 hour):\n\n{link}\n\n\
+             Resetting your password does not change your encryption passphrase, and it cannot \
+             unlock your journal entries."
+        ),
     );
     generic()
 }

@@ -1,59 +1,48 @@
 use askama_axum::Template;
 use axum::{extract::State, response::IntoResponse};
+use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use chrono::{DateTime, Utc};
 use sqlx::Row;
 use uuid::Uuid;
 
-use crate::{AppState, crypto::{self, EncKey}};
-use crate::jwt::AuthUser;
+use crate::{jwt::AuthUser, AppState};
 
 pub struct PostRow {
     pub id: Uuid,
+    /// Base64 ciphertext; the browser decrypts it.
     pub content: String,
     pub created_at: DateTime<Utc>,
 }
 
-pub fn map_post_row(r: sqlx::postgres::PgRow, key: &EncKey) -> PostRow {
-    let raw: Vec<u8> = r.get("content");
-    let decoded = crypto::decrypt(key, &raw);
-    PostRow {
-        id: r.get("id"),
-        content: String::from_utf8_lossy(&decoded).into_owned(),
-        created_at: r.get("created_at"),
-    }
-}
-
-#[allow(dead_code)]
 #[derive(Template)]
 #[template(path = "me.html")]
 struct MeTemplate {
+    uid: Uuid,
     username: String,
     posts: Vec<PostRow>,
 }
 
 pub async fn my_profile(State(state): State<AppState>, AuthUser(user_id): AuthUser) -> impl IntoResponse {
-
-    let user_row = sqlx::query("SELECT username FROM users WHERE id = $1")
+    let username: String = sqlx::query_scalar("SELECT username FROM users WHERE id = $1")
         .bind(user_id)
         .fetch_one(&state.db)
         .await
         .unwrap();
-    let username: String = user_row.get("username");
 
-    let rows = sqlx::query(
-        r#"
-        SELECT p.id, p.content, p.created_at
-        FROM posts p
-        WHERE p.author_id = $1
-        ORDER BY p.created_at DESC
-        "#
-    )
-    .bind(user_id)
-    .fetch_all(&state.db)
-    .await
-    .unwrap_or_default();
+    let rows = sqlx::query("SELECT id, content, created_at FROM posts WHERE author_id = $1 ORDER BY created_at DESC")
+        .bind(user_id)
+        .fetch_all(&state.db)
+        .await
+        .unwrap_or_default();
 
-    let posts = rows.into_iter().map(|r| map_post_row(r, &state.enc_key)).collect();
+    let posts = rows
+        .into_iter()
+        .map(|r| PostRow {
+            id: r.get("id"),
+            content: B64.encode(r.get::<Vec<u8>, _>("content")),
+            created_at: r.get("created_at"),
+        })
+        .collect();
 
-    MeTemplate { username, posts }
+    MeTemplate { uid: user_id, username, posts }
 }

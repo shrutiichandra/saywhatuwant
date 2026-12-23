@@ -3,22 +3,21 @@
 {% block nav_auth %}
   <a href="/me">My Journal</a>
   <a href="/account">Account</a>
-  <form method="post" action="/logout" style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
+  <form method="post" action="/logout" data-logout style="margin:0"><button class="btn-outline btn" type="submit">Logout</button></form>
 {% endblock %}
 
 {% block content %}
+<div data-page="write" data-uid="{{ uid }}" hidden></div>
 <h1 id="today"></h1>
 {% if let Some(err) = error %}
   <p class="error" style="margin-bottom:0.75rem">{{ err }}</p>
 {% endif %}
-<form method="post" action="/write">
-  <textarea name="content" placeholder="Write here…" required autofocus></textarea>
+<form method="post" action="/write" id="write-form">
+  <textarea id="content" name="content" placeholder="Write here…" required autofocus></textarea>
+  <input type="hidden" name="ciphertext" id="ciphertext" value=""/>
   <div>
     <button type="submit">Save</button>
+    <span class="field-hint" style="margin-left:0.75rem">Encrypted in your browser before it is sent.</span>
   </div>
 </form>
-<script>
-  document.getElementById('today').textContent = new Date().toLocaleDateString(undefined,
-    { weekday: 'long', month: 'long', day: 'numeric' });
-</script>
 {% endblock %}
