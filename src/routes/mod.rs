@@ -16,7 +16,7 @@ pub fn router() -> Router<AppState> {
         .route("/reset-password", get(auth::reset_password_page).post(auth::reset_password))
         .route("/write", get(posts::write_page).post(posts::create_post))
         .route("/me", get(profile::my_profile))
-        .route("/posts/{id}/delete", post(posts::delete_post))
+        .route("/posts/:id/delete", post(posts::delete_post))
         .route("/account", get(account::account_page).post(account::update_email))
         .route("/account/delete", post(account::delete_account))
 }
